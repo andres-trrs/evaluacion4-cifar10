@@ -1,0 +1,14 @@
+# Requiere Python 3.12+. "~=" acota a parches/menores compatibles.
+
+# Servicio
+fastapi~=0.165.2
+starlette~=1.10.0
+uvicorn~=0.55.0
+python-multipart~=0.0.34
+onnxruntime~=1.32.0
+numpy~=2.5.5
+pillow~=12.3
+
+# Pruebas
+pytest~=9.2
+httpx~=0.29.0

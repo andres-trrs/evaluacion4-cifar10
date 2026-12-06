@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clasificador CIFAR-10</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; padding: 2rem 1rem; background: #f4f5f7; color: #1d2530;
+         font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 460px; margin: auto; padding: 1.75rem; background: #fff;
+         border: 1px solid #dfe3e8; border-radius: 12px; }
+  h1 { margin: 0 0 .25rem; font-size: 1.4rem; }
+  p { margin: 0 0 1.25rem; color: #5a6675; font-size: .92rem; }
+  input { width: 100%; padding: .75rem; border: 1px solid #b9c2cd; border-radius: 8px; font: inherit; }
+  img { display: block; max-width: 100%; max-height: 260px; margin: 1rem auto 0; border-radius: 8px; }
+  button { width: 100%; margin-top: 1rem; padding: .75rem; border: 0; border-radius: 8px;
+           background: #1f5fbf; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { background: #69778a; cursor: default; }
+  #error { margin: 1rem 0 0; color: #b3261e; }
+  #resultado { margin-top: 1.5rem; }
+  h2 { margin: 0 0 .75rem; font-size: 1.3rem; text-transform: capitalize; }
+  .fila { display: flex; justify-content: space-between; margin-top: .6rem; }
+  .barra { height: 8px; border-radius: 4px; background: #e6eaef; overflow: hidden; }
+  .barra div { height: 100%; background: #1f5fbf; }
+  #latencia { margin: 1rem 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clasificador CIFAR-10</h1>
+  <p>Reconoce avión, automóvil, pájaro, gato, ciervo, perro, rana, caballo, barco y camión.</p>
+  <form id="formulario">
+    <label for="archivo">Imagen JPEG, PNG o WEBP (máx. 5 MB)</label>
+    <input id="archivo" type="file" accept="image/jpeg,image/png,image/webp" required>
+    <img id="vista" alt="Imagen seleccionada" hidden>
+    <button id="boton" disabled>Clasificar</button>
+  </form>
+  <p id="error" role="alert" hidden></p>
+  <section id="resultado" aria-live="polite" hidden>
+    <h2 id="clase"></h2>
+    <div id="top3"></div>
+    <p id="latencia"></p>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const porcentaje = (v) => (v * 100).toFixed(1) + " %";
+
+  function mostrarError(mensaje) {
+    $("error").textContent = mensaje;
+    $("error").hidden = false;
+  }
+
+  function limpiar() {
+    $("error").hidden = true;
+    $("resultado").hidden = true;
+  }
+
+  $("archivo").addEventListener("change", () => {
+    limpiar();
+    const archivo = $("archivo").files[0];
+    URL.revokeObjectURL($("vista").src);
+    $("vista").hidden = true;
+    $("boton").disabled = true;
+    if (!archivo) return;
+    if (archivo.size > 5 * 1024 * 1024) {
+      return mostrarError("La imagen supera el tamaño máximo de 5 MB.");
+    }
+    $("vista").src = URL.createObjectURL(archivo);
+    $("vista").hidden = false;
+    $("boton").disabled = false;
+  });
+  $("vista").addEventListener("error", () => { $("vista").hidden = true; });
+
+  $("formulario").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    limpiar();
+    const datos = new FormData();
+    datos.append("file", $("archivo").files[0]);
+    $("boton").disabled = $("archivo").disabled = true;
+    $("boton").textContent = "Clasificando…";
+    try {
+      const respuesta = await fetch("predict", { method: "POST", body: datos });
+      const json = await respuesta.json().catch(() => ({}));
+      if (respuesta.ok) mostrarResultado(json);
+      else mostrarError(json.detail || "El servidor no pudo procesar la imagen.");
+    } catch {
+      mostrarError("No se pudo conectar con el servidor.");
+    } finally {
+      $("boton").disabled = $("archivo").disabled = false;
+      $("boton").textContent = "Clasificar";
+    }
+  });
+
+  function mostrarResultado(r) {
+    $("clase").textContent = r.clase_predicha;
+    $("top3").replaceChildren(...r.top_3.map(({ clase, confianza }) => {
+      const bloque = document.createElement("div");
+      bloque.innerHTML = '<div class="fila"><span></span><span></span></div><div class="barra"><div></div></div>';
+      const [nombre, valor] = bloque.querySelectorAll("span");
+      nombre.textContent = clase;
+      valor.textContent = porcentaje(confianza);
+      bloque.querySelector(".barra div").style.width = confianza * 100 + "%";
+      return bloque;
+    }));
+    $("latencia").textContent = `Latencia: ${r.latencia_ms} ms`;
+    $("resultado").hidden = false;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Modelo,Tamaño (MB),Latencia media (ms),Latencia p95 (ms),RAM proceso (MB),Accuracy,F1 Macro
+Keras Original (FP32),23.57,208.87,273.59,1002.85,0.8926,0.8918
+ONNX FP32,8.56,3.55,3.8,1568.11,0.8926,0.8918
+ONNX Cuantificado (INT8),2.37,18.81,26.07,1609.89,0.6222,0.6361
+ONNX Poda 30% (FP32),8.56,5.65,5.97,1610.44,0.1623,0.1046
