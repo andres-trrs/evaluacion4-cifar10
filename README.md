@@ -20,7 +20,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Interfaz en <http://localhost:8000> y documentación de la API en `/docs`. Pruebas: `pytest`.
+Interfaz en <https://evaluacion4-cifar10.onrender.com> y documentación de la API en `/docs`. Pruebas: `pytest`.
 
 ## API
 
