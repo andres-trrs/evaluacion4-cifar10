@@ -1,12 +1,3 @@
----
-title: Clasificador CIFAR-10
-emoji: 🖼️
-colorFrom: blue
-colorTo: gray
-sdk: docker
-app_port: 7860
----
-
 # Clasificador CIFAR-10
 
 API e interfaz web para un MobileNetV2 en ONNX (FastAPI + ONNX Runtime, sin TensorFlow).
